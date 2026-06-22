@@ -182,10 +182,18 @@ a:hover { text-decoration: underline; }
 
 /* ---------- Widgets ---------- */
 .widgets { margin: 10px 0 26px; }
+.widget-mount { margin: 22px 0; }
 .widget {
-  background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 22px 24px; box-shadow: var(--shadow); margin: 18px 0;
+  background: var(--bg-elev); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 20px 24px; box-shadow: var(--shadow); margin: 18px 0;
 }
+.widget-tag {
+  display: inline-flex; align-items: center; gap: 6px; font-size: .68rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--accent);
+  background: var(--accent-soft); padding: 4px 11px; border-radius: 20px; margin-bottom: 11px;
+}
+.subcard { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; }
 .widget > h3 { margin: 0 0 4px; font-size: 1.18rem; display: flex; align-items: center; gap: 9px; }
 .widget > .w-desc { color: var(--text-soft); font-size: .9rem; margin: 0 0 16px; }
 .widget-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); display:flex; align-items:center; gap:7px; }

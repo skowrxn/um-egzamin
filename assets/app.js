@@ -165,7 +165,8 @@
   }
 
   function buildTOC(container, tocEl) {
-    const heads = container.querySelectorAll("h2, h3");
+    // ignore headings that belong to interactive widgets
+    const heads = Array.from(container.querySelectorAll("h2, h3")).filter(h => !h.closest(".widget"));
     if (!tocEl) return;
     let html = "";
     heads.forEach(h => {
@@ -192,6 +193,38 @@
     heads.forEach(h => obs.observe(h));
   }
 
+  // ----- Insert widgets inline at the right section -----
+  // UM_WIDGETS[topicId] is an array of { after, build } where `after` is a
+  // case-insensitive substring of a heading, "__top__" or "__end__".
+  function placeWidgets(topicId, mdEl) {
+    const entries = window.UM_WIDGETS && window.UM_WIDGETS[topicId];
+    if (!entries) return;
+    const heads = Array.from(mdEl.querySelectorAll("h2, h3"));
+    entries.forEach(entry => {
+      const mount = document.createElement("div");
+      mount.className = "widget-mount";
+      if (entry.after === "__top__" || entry.after == null) {
+        mdEl.insertBefore(mount, mdEl.firstChild);
+      } else if (entry.after === "__end__") {
+        mdEl.appendChild(mount);
+      } else {
+        const key = entry.after.toLowerCase();
+        const h = heads.find(x => x.textContent.toLowerCase().indexOf(key) !== -1);
+        if (!h) { mdEl.appendChild(mount); }
+        else {
+          const level = +h.tagName[1];
+          let node = h.nextSibling, boundary = null;
+          while (node) {
+            if (node.nodeType === 1 && /^H[2-6]$/.test(node.tagName) && +node.tagName[1] <= level) { boundary = node; break; }
+            node = node.nextSibling;
+          }
+          if (boundary) mdEl.insertBefore(mount, boundary); else mdEl.appendChild(mount);
+        }
+      }
+      try { entry.build(mount); } catch (e) { console.error("widget error", topicId, e); }
+    });
+  }
+
   // ----- Initialise a topic page -----
   function initTopicPage(topicId) {
     const topic = TOPICS.find(t => t.id === topicId);
@@ -209,26 +242,16 @@
       <h1>${topic.title}</h1>
       <p class="lead">${topic.sub}</p>`;
 
-    // widgets section (injected by widgets.js)
-    const wrap = document.getElementById("widgets");
-    if (window.UM_WIDGETS && window.UM_WIDGETS[topicId]) {
-      const sec = document.createElement("div");
-      sec.className = "w-section-title";
-      sec.innerHTML = `<h2>🎛️ Interaktywne narzędzia</h2><span class="line"></span>`;
-      wrap.appendChild(sec);
-      const intro = document.createElement("p");
-      intro.style.cssText = "color:var(--text-soft);margin:0 0 6px;font-size:.95rem";
-      intro.textContent = "Pobaw się tymi modułami, zanim przejdziesz do teorii — pomagają „poczuć” pojęcia z tego działu.";
-      wrap.appendChild(intro);
-      try { window.UM_WIDGETS[topicId](wrap); } catch (e) { console.error("widget error", e); }
-    }
-
     // markdown content
     const md = (window.MD_CONTENT && window.MD_CONTENT[topicId]) || "_Brak treści._";
     const mdEl = document.getElementById("mdContent");
     // strip the first H1 (we show it in page head)
     const body = md.replace(/^#\s+.*\n/, "");
     mdEl.innerHTML = renderMarkdown(body);
+
+    // place interactive widgets inline, next to the relevant sections
+    placeWidgets(topicId, mdEl);
+
     renderMath(mdEl);
     if (window.UM_enhanceContent) window.UM_enhanceContent(topicId, mdEl);
 
