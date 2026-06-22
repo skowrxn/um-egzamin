@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notatki ML — interaktywny kurs na egzamin z uczenia maszynowego</title>
+<meta name="description" content="Interaktywne notatki z uczenia maszynowego 2025/2026: metryki, modele, sieci neuronowe, CNN, RNN, transformery — z kalkulatorami, suwakami i quizem.">
+<link rel="stylesheet" href="assets/vendor/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%236d5cf0%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22%3EUM%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div style="max-width:1180px;margin:0 auto;padding:26px 20px 80px">
+  <section class="hero">
+    <span class="eyebrow">🎓 Uczenie maszynowe · 2025/2026</span>
+    <h1>Zrozum cały materiał na egzamin — interaktywnie</h1>
+    <p>Skipowałeś wykłady? Te notatki przerobią cały zakres egzaminu na klikalne moduły: kalkulatory metryk, suwaki funkcji aktywacji, demo konwolucji, macierz uwagi i quiz. Każdy dział z notatek ma osobną podstronę z teorią i narzędziami do „poczucia” pojęć.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="01-dane-i-ocena.html">▶️ Zacznij od działu 01</a>
+      <a class="btn btn-ghost" href="11-zadania-przykladowe.html">🧠 Przejdź do quizu</a>
+      <a class="btn btn-ghost" href="zakres.html">📋 Zakres egzaminu</a>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0 22px">
+    <input type="text" id="search" placeholder="🔎 Szukaj działu (np. SVM, dropout, attention, IoU)…" style="flex:1;min-width:240px;font-family:var(--sans);padding:13px 16px;font-size:1rem">
+    <div class="progress-wrap" id="progressBar" style="font-size:.9rem"></div>
+    <button class="icon-btn" id="themeBtn" onclick="umToggleTheme()" aria-label="Motyw"></button>
+  </div>
+
+  <div class="grid" id="cards"></div>
+
+  <section style="margin-top:46px">
+    <div class="w-section-title"><h2>📐 Ściąga ze wzorów</h2><span class="line"></span></div>
+    <p style="color:var(--text-soft);margin:0 0 16px">Najważniejsze wzory z całego zakresu — w jednym miejscu, gotowe do szybkiej powtórki.</p>
+    <div class="grid" id="formulas"></div>
+  </section>
+
+  <section style="margin-top:46px">
+    <div class="w-section-title"><h2>🗺️ Jak się uczyć z tego serwisu</h2><span class="line"></span></div>
+    <div class="grid">
+      <div class="card" style="cursor:default"><div class="ic">1️⃣</div><h3>Pobaw się narzędziami</h3><p>Na górze każdej podstrony są interaktywne moduły. Najpierw poklikaj suwaki — intuicja przyjdzie szybciej niż z samego tekstu.</p></div>
+      <div class="card" style="cursor:default"><div class="ic">2️⃣</div><h3>Przeczytaj teorię</h3><p>Pod narzędziami jest pełna notatka z wzorami (renderowane na ładnie) i tabelami. Spis na boku pomaga skakać między sekcjami.</p></div>
+      <div class="card" style="cursor:default"><div class="ic">3️⃣</div><h3>Oznacz jako opanowane</h3><p>Klikaj „opanowane” — pasek postępu na górze pokazuje, ile działów masz już za sobą. Stan zapisuje się w przeglądarce.</p></div>
+      <div class="card" style="cursor:default"><div class="ic">4️⃣</div><h3>Sprawdź się quizem</h3><p>Dział 11 ma 15-pytaniowy quiz i generator zadań obliczeniowych z rozwiązaniami krok po kroku.</p></div>
+    </div>
+  </section>
+</div>
+
+<footer class="site"><div class="inner">
+  <span>📚 Notatki ML 2025/2026 — przygotowane jako pomoc do nauki na egzamin.</span>
+  <span>Działów: <span id="topicCount"></span> · Wszystko działa offline</span>
+</div></footer>
+
+<script src="assets/vendor/katex.min.js"></script>
+<script src="assets/vendor/auto-render.min.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  document.getElementById("themeBtn").textContent = document.documentElement.getAttribute("data-theme")==="dark" ? "☀️" : "🌙";
+  umRenderProgress();
+  document.getElementById("topicCount").textContent = TOPICS.length;
+  const prog = umProgress.get();
+  const cards = document.getElementById("cards");
+  function render(filter){
+    cards.innerHTML="";
+    TOPICS.filter(t => !filter || (t.title+" "+t.sub+" "+t.tags.join(" ")).toLowerCase().includes(filter))
+      .forEach(t=>{
+      const a=document.createElement("a");
+      a.href=t.id+".html";
+      a.className="card"+(prog[t.id]?" done":"");
+      a.innerHTML=`<span class="num">${t.n}</span><div class="ic">${t.icon}</div>
+        <h3>${t.title}</h3><p>${t.sub}</p>
+        <div class="tags">${t.tags.map(x=>`<span class="chip">${x}</span>`).join("")}</div>
+        <span class="badge-done">✅ opanowane</span>`;
+      cards.appendChild(a);
+    });
+    if(!cards.children.length) cards.innerHTML='<p style="color:var(--text-soft)">Brak wyników. Spróbuj innego hasła.</p>';
+  }
+  render("");
+  document.getElementById("search").addEventListener("input",e=>render(e.target.value.toLowerCase().trim()));
+
+  const formulas=[
+    ["Dokładność","\\text{acc}=\\dfrac{TP+TN}{TP+TN+FP+FN}"],
+    ["Precyzja / Czułość","\\dfrac{TP}{TP+FP}\\;,\\;\\dfrac{TP}{TP+FN}"],
+    ["F1","F_1=\\dfrac{2\\,P\\,R}{P+R}"],
+    ["MSE / RMSE","\\dfrac{1}{m}\\sum(\\hat y_i-y_i)^2\\;,\\;\\sqrt{MSE}"],
+    ["Parametry warstwy gęstej","\\text{we}\\times n + n"],
+    ["Conv VALID / SAME","\\big\\lfloor\\tfrac{W-F}{S}\\big\\rfloor+1\\;,\\;\\big\\lceil\\tfrac{W}{S}\\big\\rceil"],
+    ["Parametry SimpleRNN","n_h n_x + n_h n_h + n_h"],
+    ["Gini","G=1-\\sum_k p_k^2"],
+    ["Silhouette","s=\\dfrac{b-a}{\\max(a,b)}"],
+    ["Uwaga (attention)","\\text{softmax}\\!\\big(\\tfrac{QK^\\top}{\\sqrt{d_k}}\\big)V"]
+  ];
+  const fx=document.getElementById("formulas");
+  formulas.forEach(([name,tex])=>{
+    const c=document.createElement("div");
+    c.className="card"; c.style.cursor="default";
+    c.innerHTML=`<h3 style="font-size:.98rem;margin:0 0 8px">${name}</h3><div class="fx">$$${tex}$$</div>`;
+    fx.appendChild(c);
+  });
+  umRenderMath(document.getElementById("formulas"));
+})();
+</script>
+</body>
+</html>

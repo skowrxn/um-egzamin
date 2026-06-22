@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zakres egzaminu · Notatki ML</title>
+<meta name="description" content="Pełny zakres materiału na egzamin z uczenia maszynowego z linkami do interaktywnych notatek.">
+<link rel="stylesheet" href="assets/vendor/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%236d5cf0%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22%3EUM%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="layout" style="grid-template-columns:1fr">
+  <main class="content" style="max-width:860px;margin:0 auto">
+    <div class="page-head">
+      <span class="eyebrow">📋 Egzamin 2025/2026</span>
+      <h1>Zakres materiału</h1>
+      <p class="lead">Każdy punkt zakresu prowadzi do odpowiedniego działu z interaktywnymi notatkami. Odhaczaj tematy, które już ogarniasz — postęp zapisze się w przeglądarce.</p>
+    </div>
+    <div id="scope"></div>
+    <div class="note good" style="margin-top:24px">✅ Wszystkie punkty zakresu są pokryte w działach 01–11. Zacznij od <a href="01-dane-i-ocena.html">pierwszego działu</a> albo skocz tam, gdzie czujesz się najsłabiej.</div>
+    <nav class="pager">
+      <a href="index.html"><div class="dir">←</div><div class="ttl">Strona główna</div></a>
+      <a class="next" href="01-dane-i-ocena.html"><div class="dir">Zacznij naukę →</div><div class="ttl">01 · Dane i ocena modeli</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="site"><div class="inner"><span>📚 Notatki ML 2025/2026</span><span><a href="index.html">Start</a></span></div></footer>
+
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  umBuildTopbar("zakres");
+  // scope items: [text, topicId]
+  const scope=[
+    ["Zbiory danych: cechy, instancje, zbiór uczący/testujący/walidacyjny, entropia krzyżowa","01-dane-i-ocena"],
+    ["Metody oceny: macierz pomyłek, dokładność, precyzja, czułość, F1, MSE, RMSE, przeuczenie, niedouczenie","01-dane-i-ocena"],
+    ["Charakterystyki modeli: zasady działania, wady/zalety, ograniczenia, parametryczne/nieparametryczne, regularyzacja, uczenie przyrostowe, wytłumaczalność, nieliniowość, hiperparametry","02-charakterystyki-modeli"],
+    ["Metody zespołowe: rodzaje, zasady uczenia i odpytywania","03-metody-zespolowe"],
+    ["Redukcja wymiarów: cele, metody, wpływ na uczenie, ograniczenia","04-redukcja-wymiarow"],
+    ["Podstawy sieci neuronowych: perceptron jedno- i wielowarstwowy, wagi/bias/aktywacje, propagacja wsteczna, liczba parametrów warstw gęstych","05-sieci-neuronowe-i-pytorch"],
+    ["Podstawy PyTorch: tensory, autograd, pętla treningu, no_grad/train/eval, zamrażanie warstw, Dataset/DataLoader, metryki, torchmetrics","05-sieci-neuronowe-i-pytorch"],
+    ["Uczenie sieci: problemy propagacji wstecznej, hiperparametry, inicjalizacja wag, aktywacje (sigmoid, ReLU, leaky ReLU, ELU), optymalizatory, harmonogram LR","06-uczenie-sieci"],
+    ["Sieci konwolucyjne: warstwy konwolucyjne, padding/stride, pooling, architektury, gotowe modele, transfer learning, augmentacja, lokalizacja i metryki (IoU)","07-sieci-konwolucyjne"],
+    ["Sieci rekurencyjne: warstwy rekurencyjne, trening i problemy, typy (seq2seq, seq2vec, vec2seq, encoder-decoder), szeregi czasowe","08-sieci-rekurencyjne"],
+    ["Przetwarzanie tekstu: tokenizacja, osadzenia, generowanie i analiza tekstu, Hugging Face, maski uwagi, padding/packing, encoder-decoder, mechanizm uwagi","09-przetwarzanie-tekstu"],
+    ["Architektura transformerów: koncepcja, różnice vs RNN, encoder-only / decoder-only, czatboty, warianty modeli","10-transformery"]
+  ];
+  const prog = umProgress.get();
+  const wrap=document.getElementById("scope");
+  scope.forEach((s,i)=>{
+    const t = TOPICS.find(x=>x.id===s[1]);
+    const div=document.createElement("a");
+    div.href=s[1]+".html";
+    div.className="card";
+    div.style.cssText="flex-direction:row;align-items:center;gap:16px;margin-bottom:12px";
+    div.innerHTML=`<div class="ic" style="flex-shrink:0">${t.icon}</div>
+      <div style="flex:1"><div style="font-size:.74rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px">Dział ${t.n} · ${t.title}${prog[s[1]]?" ✅":""}</div>
+      <div style="color:var(--text);font-weight:500">${s[0]}</div></div>
+      <div style="color:var(--accent);font-size:1.2rem;flex-shrink:0">→</div>`;
+    wrap.appendChild(div);
+  });
+})();
+</script>
+</body>
+</html>
